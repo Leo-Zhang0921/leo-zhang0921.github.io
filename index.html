@@ -5,15 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
-  <title>LaneLine · Swim tracker</title>
+  <meta name="theme-color" content="#080f19">
+  <title>LaneLine · Swim analysis</title>
   <link rel="icon" href="https://laneline-swim.rollingeel6.chatgpt.site/favicon.svg">
+  <link rel="preconnect" href="https://laneline-swim.rollingeel6.chatgpt.site">
   <style>
+    :root { color-scheme: dark; background: #080f19; font: 15px system-ui, sans-serif; color: #f8fafc; }
     html, body, iframe { width: 100%; height: 100%; margin: 0; border: 0; }
     body { overflow: hidden; }
     iframe { display: block; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; gap: 14px; background: #080f19; }
+    #loading[hidden], [hidden] { display: none; }
+    strong { font: italic 800 32px system-ui,sans-serif; letter-spacing: -.05em; }
+    svg { width: 36px; margin-right: 9px; vertical-align: middle; color: #37e5ef; }
+    small { color: #adbed2; }
+    a { color: #37e5ef; text-underline-offset: 4px; }
   </style>
 </head>
 <body>
-  <iframe src="https://laneline-swim.rollingeel6.chatgpt.site/" title="LaneLine · Swim tracker" allowfullscreen></iframe>
+  <div id="loading" role="status">
+    <strong><svg viewBox="0 0 36 28" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true">
+      <path d="M2 8Q10 1 18 5T34 2M2 16Q10 9 18 13T34 10M2 24Q10 17 18 21T34 18"/>
+    </svg>LaneLine</strong>
+    <small>Opening swim analysis…</small>
+    <a id="direct" hidden href="https://laneline-swim.rollingeel6.chatgpt.site/">Open LaneLine directly</a>
+    <noscript>Enable JavaScript to use the dashboard and video player.</noscript>
+  </div>
+  <script>
+    // The live app owns its log and video storage. Keep this repository free of swimmer data.
+    const origin = 'https://laneline-swim.rollingeel6.chatgpt.site/';
+    const loading = document.getElementById('loading');
+    const direct = document.getElementById('direct');
+    const frame = document.createElement('iframe');
+    frame.title = 'LaneLine · Swim analysis';
+    frame.allowFullscreen = true;
+    frame.allow = 'fullscreen; picture-in-picture';
+    frame.referrerPolicy = 'no-referrer';
+    const destinations = /^(?:progression|bests|log|analysis|videos|compare|classic|log-race)(?:\/[a-zA-Z0-9_-]{1,107})?$/;
+    function destination() {
+      const route = location.hash.slice(1);
+      return origin + (destinations.test(route) ? '#' + route : '');
+    }
+    let timer;
+    function openBoard() {
+      const url = destination();
+      if (frame.getAttribute('src') === url) return;
+      direct.href = url;
+      frame.src = url;
+      if (!frame.isConnected) document.body.append(frame);
+    }
+    frame.addEventListener('load', () => {
+      clearTimeout(timer);
+      loading.hidden = true;
+    });
+    timer = setTimeout(() => { direct.hidden = false; }, 9000);
+    window.addEventListener('hashchange', openBoard);
+    openBoard();
+  </script>
 </body>
 </html>
